@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blogify - Pro Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * {margin:0; padding:0; box-sizing:border-box;}
+  body {font-family:'Inter',sans-serif; background:#0f1724; color:#e6eef3; line-height:1.6;}
+  a {text-decoration:none; color:inherit;}
+
+  /* Header */
+  header {background:#081021; padding:20px 40px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100;}
+  header h1 {color:#06b6d4; font-size:1.8rem; cursor:pointer;}
+  nav {display:flex; align-items:center; gap:20px;}
+  nav a {color:#e6eef3; font-weight:500; transition:0.3s; position:relative;}
+  nav a::after {content:""; position:absolute; width:0%; height:2px; bottom:-4px; left:0; background:#38bdf8; transition:0.3s;}
+  nav a:hover::after {width:100%;}
+  .hamburger {display:none; flex-direction:column; cursor:pointer; gap:5px;}
+  .hamburger div {width:25px; height:3px; background:#06b6d4; transition:0.3s;}
+
+  /* Banner */
+  .banner {background:#0ea5e9; color:#0f1724; text-align:center; padding:12px; font-weight:600; font-size:1rem;}
+
+  /* Search */
+  .search-bar {margin:24px 40px; display:flex; justify-content:center;}
+  .search-bar input {width:100%; max-width:450px; padding:14px 16px; border-radius:8px; border:none; font-size:1rem; outline:none; transition:0.3s; box-shadow:0 2px 6px rgba(0,0,0,0.5);}
+  .search-bar input:focus {box-shadow:0 0 15px rgba(14,165,233,0.7);}
+
+  /* Main */
+  main {padding:0 40px 40px 40px;}
+  h2.section-title {color:#06b6d4; margin:32px 0 16px 0; font-size:1.5rem;}
+  #postsContainer {display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px;}
+
+  /* Card */
+  .card {background:#081021; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.5); overflow:hidden; display:flex; flex-direction:column; transition:0.5s; opacity:0; transform:translateY(30px);}
+  .card.visible {opacity:1; transform:translateY(0);}
+  .card img {width:100%; height:180px; object-fit:cover;}
+  .card-content {padding:16px; display:flex; flex-direction:column; flex-grow:1;}
+  .card h3 {color:#38bdf8; margin-bottom:8px; font-size:1.2rem;}
+  .card p {flex-grow:1; margin-bottom:12px;}
+  .card small {color:#94a3b8; margin-bottom:8px;}
+  .read-more {align-self:flex-start; background:#06b6d4; color:#0f1724; padding:6px 12px; border-radius:6px; font-weight:600; cursor:pointer; transition:0.3s;}
+  .read-more:hover {background:#0ea5e9;}
+
+  /* Footer */
+  footer {background:#081021; color:#94a3b8; text-align:center; padding:20px; margin-top:40px;}
+
+  /* Recommended Carousel */
+  .carousel {display:flex; overflow-x:auto; gap:16px; padding:16px 0;}
+  .carousel::-webkit-scrollbar {display:none;}
+  .carousel .card {min-width:250px; flex:0 0 auto;}
+
+  /* Responsive */
+  @media(max-width:768px){
+    header {padding:16px 20px;}
+    .search-bar {margin:20px;}
+    main {padding:0 20px 20px 20px;}
+    nav {display:none; flex-direction:column; gap:10px; background:#081021; position:absolute; top:70px; right:0; width:200px; padding:20px; border-radius:8px;}
+    nav.show {display:flex;}
+    .hamburger {display:flex;}
+    .card img {height:150px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Wordvia</h1>
+  <div class="hamburger" id="hamburger">
+    <div></div><div></div><div></div>
+  </div>
+  <nav id="navMenu">
+    <a href="#">Home</a>
+    <a href="about.html">About</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="contact.html">contect</a>
+  </nav>
+</header>
+
+<div class="banner">
+  ⚡ Explore the latest trending posts and featured stories!
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search posts...">
+</div>
+<div class="banner">
+  <marquee id="marqueeText" behavior="scroll" scrollamount="6">Loading...</marquee>
+</div>
+
+<main>
+  <h2 class="section-title">Recommended Posts</h2>
+  <div class="carousel" id="carouselContainer"></div>
+
+  <h2 class="section-title">All Posts</h2>
+  <div id="postsContainer"></div>
+</main>
+
+<footer>
+  © <span id="year"></span> Wordvia <br> Design to inspire. created to share
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore.js";
+
+document.getElementById('year').innerText = new Date().getFullYear();
+
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyA7pGe0YS6HrscAjwjJefgr9tAKO__UZkU",
+  authDomain: "blog-2f57c.firebaseapp.com",
+  projectId: "blog-2f57c",
+  storageBucket: "blog-2f57c.appspot.com",
+  messagingSenderId: "608339540577",
+  appId: "1:608339540577:web:cd5323ea45e3a4b4dc4820",
+  measurementId: "G-JEPHSB73V3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const postsContainer = document.getElementById('postsContainer');
+const carouselContainer = document.getElementById('carouselContainer');
+const searchInput = document.getElementById('searchInput');
+let allPosts = [];
+
+// Hamburger toggle
+const hamburger = document.getElementById('hamburger');
+const navMenu = document.getElementById('navMenu');
+hamburger.addEventListener('click', () => navMenu.classList.toggle('show'));
+
+// Load posts
+async function loadPosts(){
+  postsContainer.innerHTML = '';
+  carouselContainer.innerHTML = '';
+  allPosts = [];
+  const postsSnapshot = await getDocs(query(collection(db, 'blogs'), orderBy('createdAt', 'desc')));
+  postsSnapshot.forEach(docSnap => {
+    const post = {...docSnap.data(), id: docSnap.id};
+    allPosts.push(post);
+  });
+  renderPosts(allPosts);
+  renderCarousel(allPosts);
+  lazyLoadCards();
+}
+
+// Render all posts
+function renderPosts(posts){
+  postsContainer.innerHTML = '';
+  if(posts.length === 0) postsContainer.innerHTML = '<p style="grid-column:1/-1;text-align:center;">No posts found.</p>';
+  posts.forEach(post => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${post.imageURL || 'https://via.placeholder.com/400x180?text=No+Image'}" alt="Post Image">
+      <div class="card-content">
+        <h3>${post.title}</h3>
+        <p>${post.content.slice(0,100)}...</p>
+        <small>By: ${post.authorName}</small>
+        <a href="read.html?id=${post.id}" class="read-more">Read More</a>
+      </div>
+    `;
+    postsContainer.appendChild(card);
+  });
+}
+
+// Recommended carousel - only admin approved
+function renderCarousel(posts){
+  carouselContainer.innerHTML = '';
+  const recommendedPosts = posts.filter(p => p.recommended === true);
+  if(recommendedPosts.length === 0){
+    carouselContainer.style.display = 'none';
+    return;
+  }
+  carouselContainer.style.display = 'flex';
+  recommendedPosts.forEach(post => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${post.imageURL || 'https://via.placeholder.com/400x180?text=No+Image'}" alt="Post Image">
+      <div class="card-content">
+        <h3>${post.title}</h3>
+        <p>${post.content.slice(0,80)}...</p>
+        <a href="read.html?id=${post.id}" class="read-more">Read More</a>
+      </div>
+    `;
+    carouselContainer.appendChild(card);
+  });
+}
+
+// Lazy load animation
+function lazyLoadCards(){
+  const cards = document.querySelectorAll('.card');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.1});
+  cards.forEach(card => observer.observe(card));
+}
+
+// Search
+searchInput.addEventListener('input', () => {
+  const searchTerm = searchInput.value.toLowerCase();
+  const filteredPosts = allPosts.filter(p => p.title.toLowerCase().includes(searchTerm) || p.content.toLowerCase().includes(searchTerm));
+  renderPosts(filteredPosts);
+  lazyLoadCards();
+  // Hide recommended posts when searching
+  if(searchTerm.length > 0){
+    carouselContainer.style.display = 'none';
+  } else {
+    renderCarousel(allPosts);
+  }
+});
+
+loadPosts();
+// Load marquee text
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore.js";
+
+// Load marquee text from Firestore
+async function loadMarquee() {
+  const bannerRef = doc(db, 'settings', 'siteSettings'); // Firestore: settings/siteSettings
+  const bannerSnap = await getDoc(bannerRef);
+
+  if (bannerSnap.exists()) {
+    document.getElementById('marqueeText').innerText = bannerSnap.data().marqueeText;
+  } else {
+    document.getElementById('marqueeText').innerText = "⚡ Welcome to Blogify!";
+  }
+}
+loadMarquee();
+
+</script>
+
+</body>
+</html>

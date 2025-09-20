@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - Blogify</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #0f1724;
+      color: #e6eef3;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      color: #38bdf8;
+      margin: 0;
+    }
+    nav a {
+      margin-left: 20px;
+      color: #e6eef3;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    nav a:hover {
+      color: #38bdf8;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: linear-gradient(135deg, #1e293b, #0f1724);
+    }
+    .hero h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #38bdf8;
+      animation: fadeInDown 1s ease;
+    }
+    .hero p {
+      max-width: 700px;
+      margin: 0 auto;
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      animation: fadeInUp 1.2s ease;
+    }
+
+    .content {
+      padding: 3rem 2rem;
+      max-width: 900px;
+      margin: auto;
+    }
+    .content h3 {
+      color: #38bdf8;
+      margin-top: 2rem;
+    }
+    .content p {
+      margin-top: 0.5rem;
+      color: #d1d5db;
+    }
+
+    footer {
+      background: #1e293b;
+      padding: 1rem;
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Wordvia</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>About Us</h2>
+    <p>Welcome to <strong>Wordvia</strong> — a modern blogging platform built to share knowledge, stories, and experiences.  
+    We believe in simple, clean, and fast design that makes content shine.</p>
+  </section>
+
+  <section class="content">
+    <h3>Our Mission</h3>
+    <p>Our mission is to empower writers and creators by giving them a platform to publish their thoughts easily, while readers enjoy a smooth and distraction-free experience.</p>
+
+    <h3>What We Offer</h3>
+    <p>✔ Clean & mobile-friendly design <br>
+       ✔ Easy blog management via admin dashboard <br>
+       ✔ Fast performance powered by Firebase <br>
+       ✔ Community-driven knowledge sharing</p>
+
+    <h3>Meet the Creator</h3>
+    <p>This project is developed with ❤️ using HTML, CSS, JavaScript, and Firebase to keep everything secure and modern.  
+    It’s open to continuous improvements and new features.</p>
+  </section>
+
+  <footer>
+    &copy; 2025 Wordvia All Rights Reserved.
+  </footer>
+
+</body>
+</html>
